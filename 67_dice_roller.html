@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Dice Roller</title>
+    <style>
+        body {
+            background-color: #27ae60;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 { color: white; margin-bottom: 50px; font-size: 2.5rem; text-shadow: 2px 2px 5px rgba(0,0,0,0.3);}
+
+        .dice-container {
+            perspective: 600px;
+        }
+
+        .dice {
+            width: 150px;
+            height: 150px;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(-30deg) rotateY(-45deg);
+            transition: transform 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+
+        .face {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.95);
+            border: 2px solid #ccc;
+            border-radius: 15px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-areas:
+                "a . c"
+                "e g f"
+                "d . b";
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .dot {
+            display: block;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background-color: #333;
+            box-shadow: inset 0 3px #111, inset 0 -3px #555;
+            align-self: center;
+            justify-self: center;
+        }
+
+        /* Front 1 */
+        .front { transform: translateZ(75px); }
+        .front .dot { grid-area: g; }
+
+        /* Back 6 */
+        .back { transform: rotateY(180deg) translateZ(75px); }
+        .back .dot:nth-child(1) { grid-area: a; }
+        .back .dot:nth-child(2) { grid-area: b; }
+        .back .dot:nth-child(3) { grid-area: c; }
+        .back .dot:nth-child(4) { grid-area: d; }
+        .back .dot:nth-child(5) { grid-area: e; }
+        .back .dot:nth-child(6) { grid-area: f; }
+
+        /* Right 3 */
+        .right { transform: rotateY(90deg) translateZ(75px); }
+        .right .dot:nth-child(1) { grid-area: a; }
+        .right .dot:nth-child(2) { grid-area: g; }
+        .right .dot:nth-child(3) { grid-area: b; }
+
+        /* Left 4 */
+        .left { transform: rotateY(-90deg) translateZ(75px); }
+        .left .dot:nth-child(1) { grid-area: a; }
+        .left .dot:nth-child(2) { grid-area: b; }
+        .left .dot:nth-child(3) { grid-area: c; }
+        .left .dot:nth-child(4) { grid-area: d; }
+
+        /* Top 2 */
+        .top { transform: rotateX(90deg) translateZ(75px); }
+        .top .dot:nth-child(1) { grid-area: a; }
+        .top .dot:nth-child(2) { grid-area: b; }
+
+        /* Bottom 5 */
+        .bottom { transform: rotateX(-90deg) translateZ(75px); }
+        .bottom .dot:nth-child(1) { grid-area: a; }
+        .bottom .dot:nth-child(2) { grid-area: b; }
+        .bottom .dot:nth-child(3) { grid-area: c; }
+        .bottom .dot:nth-child(4) { grid-area: d; }
+        .bottom .dot:nth-child(5) { grid-area: g; }
+
+        .btn {
+            background-color: #fff;
+            color: #27ae60;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 30px;
+            margin-top: 80px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+    </style>
+</head>
+<body>
+
+    <h1>Roll The Dice</h1>
+
+    <div class="dice-container">
+        <div class="dice" id="dice">
+            <div class="face front"><div class="dot"></div></div>
+            <div class="face back"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <div class="face right"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <div class="face left"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <div class="face top"><div class="dot"></div><div class="dot"></div></div>
+            <div class="face bottom"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+        </div>
+    </div>
+
+    <button class="btn" id="rollBtn">ROLL DICE</button>
+
+    <script>
+        const dice = document.getElementById('dice');
+        const rollBtn = document.getElementById('rollBtn');
+
+        let isRolling = false;
+
+        function rollDice() {
+            if(isRolling) return;
+            isRolling = true;
+
+            // Generate random rotations
+            const xRand = getRandom(1, 6);
+            const yRand = getRandom(1, 6);
+            
+            // Add extra spins
+            const xDeg = (xRand * 90) + 1440; // 4 extra spins
+            const yDeg = (yRand * 90) + 1440;
+
+            dice.style.transform = `rotateX(${xDeg}deg) rotateY(${yDeg}deg)`;
+
+            setTimeout(() => {
+                isRolling = false;
+            }, 1500); // matches transition time
+        }
+
+        function getRandom(min, max) {
+            return Math.floor(Math.random() * (max - min) + min);
+        }
+
+        rollBtn.addEventListener('click', rollDice);
+        dice.addEventListener('click', rollDice);
+
+    </script>
+</body>
+</html>
